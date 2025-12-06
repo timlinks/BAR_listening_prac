@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAR 听力练习 - {{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="player-container">
+        <div class="media-panel">
+            <div class="media-wrapper">
+                <video id="mediaPlayer" controls>
+                    <source src="{{ url_for('uploaded_file', filename=media) }}" type="video/mp4">
+                    您的浏览器不支持视频播放。
+                </video>
+            </div>
+            <div class="controls">
+                <button id="loopBtn" class="control-btn">单句循环：关</button>
+                <button id="playBtn" class="control-btn">播放</button>
+                <button id="pauseBtn" class="control-btn">暂停</button>
+            </div>
+        </div>
+
+        <div class="text-panel">
+            <div class="text-controls">
+                <h2>听写练习</h2>
+                <button id="listBtn" class="btn-home">返回列表</button>
+            </div>
+            <div id="subtitleText" class="subtitle-text"></div>
+        </div>
+    </div>
+
+    <script>
+        const mediaFile = "{{ media }}";
+        const subtitleFile = "{{ subtitle }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/player.js') }}"></script>
+</body>
+</html>

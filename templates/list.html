@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAR 听力练习 - 练习列表</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="list-container">
+        <div class="list-header">
+            <h1>练习列表</h1>
+            <a href="/" class="btn-primary">上传新文件</a>
+        </div>
+
+        <div id="fileList" class="file-list">
+            <div class="loading">正在加载...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadFiles() {
+            try {
+                const response = await fetch('/api/files');
+                const files = await response.json();
+
+                const fileListDiv = document.getElementById('fileList');
+
+                if (files.length === 0) {
+                    fileListDiv.innerHTML = '<div class="empty-state">暂无练习文件，请先上传</div>';
+                    return;
+                }
+
+                fileListDiv.innerHTML = '';
+
+                files.forEach(file => {
+                    const fileCard = document.createElement('div');
+                    fileCard.className = 'file-card';
+
+                    const uploadDate = new Date(parseInt(file.upload_time) * 1000).toLocaleString('zh-CN');
+
+                    fileCard.innerHTML = `
+                        <div class="file-info">
+                            <h3>${file.title}</h3>
+                            <div class="file-details">
+                                <span>媒体文件: ${file.original_media}</span>
+                                <span>字幕文件: ${file.original_subtitle}</span>
+                                <span>上传时间: ${uploadDate}</span>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn-start" onclick="startPractice('${file.id}')">开始练习</button>
+                            <button class="btn-delete" onclick="deleteFile('${file.id}')">删除</button>
+                        </div>
+                    `;
+
+                    fileListDiv.appendChild(fileCard);
+                });
+            } catch (error) {
+                console.error('加载文件列表失败:', error);
+                document.getElementById('fileList').innerHTML = '<div class="error-state">加载失败，请刷新页面重试</div>';
+            }
+        }
+
+        function startPractice(id) {
+            window.location.href = `/player?id=${id}`;
+        }
+
+        async function deleteFile(id) {
+            if (!confirm('确定要删除这个练习吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/files/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadFiles();
+                } else {
+                    alert('删除失败：' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                alert('删除失败：' + error.message);
+            }
+        }
+
+        loadFiles();
+    </script>
+</body>
+</html>

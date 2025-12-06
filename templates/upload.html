@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAR 听力练习 - 上传文件</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>BAR 听力练习</h1>
+        <div class="upload-form">
+            <div class="form-header">
+                <h2>上传文件</h2>
+                <a href="/list" class="btn-link">查看列表</a>
+            </div>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="title">练习标题：</label>
+                    <input type="text" id="title" name="title" placeholder="例如：Unit 1 Listening Practice">
+                </div>
+                <div class="form-group">
+                    <label for="mediaFile">媒体文件（音频/视频）：</label>
+                    <input type="file" id="mediaFile" name="media" accept="video/*,audio/*" required>
+                    <small>支持格式：MP4, AVI, MKV, MOV, WMV, FLV, WebM, MP3, WAV, AAC, OGG, FLAC, M4A</small>
+                </div>
+                <div class="form-group">
+                    <label for="subtitleFile">字幕文件（SRT）：</label>
+                    <input type="file" id="subtitleFile" name="subtitle" accept=".srt" required>
+                    <small>支持格式：SRT</small>
+                </div>
+                <button type="submit" class="btn-submit">上传</button>
+            </form>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            const mediaFile = document.getElementById('mediaFile').files[0];
+            const subtitleFile = document.getElementById('subtitleFile').files[0];
+            const title = document.getElementById('title').value;
+
+            if (!mediaFile || !subtitleFile) {
+                showMessage('请选择媒体文件和字幕文件', 'error');
+                return;
+            }
+
+            formData.append('media', mediaFile);
+            formData.append('subtitle', subtitleFile);
+            formData.append('title', title);
+
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = '正在上传...';
+            messageDiv.className = 'message info';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('上传成功！正在跳转...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/list';
+                    }, 1000);
+                } else {
+                    showMessage(data.error || '上传失败', 'error');
+                }
+            } catch (error) {
+                showMessage('上传失败：' + error.message, 'error');
+            }
+        });
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+        }
+    </script>
+</body>
+</html>
