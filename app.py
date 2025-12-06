@@ -142,6 +142,7 @@ def player():
         return redirect(url_for('file_list'))
 
     return render_template('player.html',
+                         file_id=file_id,
                          title=selected_file['title'],
                          media=selected_file['media'],
                          subtitle=selected_file['subtitle'])

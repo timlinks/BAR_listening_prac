@@ -16,7 +16,7 @@
                 </video>
             </div>
             <div class="controls">
-                <button id="loopBtn" class="control-btn">单句循环：关</button>
+                <button id="loopBtn" class="control-btn active">单句循环：开</button>
                 <button id="playBtn" class="control-btn">播放</button>
                 <button id="pauseBtn" class="control-btn">暂停</button>
             </div>
@@ -32,6 +32,7 @@
     </div>
 
     <script>
+        const fileId = "{{ file_id }}";
         const mediaFile = "{{ media }}";
         const subtitleFile = "{{ subtitle }}";
     </script>
